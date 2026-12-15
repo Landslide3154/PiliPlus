@@ -440,7 +440,7 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
     return GestureDetector(
       onTap: onTap,
       child: Text(
-        '$num${type.title}',
+        '$num${type == UserInfoType.dyn ? '获赞' : type.title}',
         style: TextStyle(
           fontSize: 14,
           color: colorScheme.outline,
