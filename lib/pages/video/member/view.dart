@@ -132,7 +132,6 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
       Loading() => m3eLoading,
       Success(:final response) => Column(
         children: [
-          _buildUserInfo(response),
           Expanded(
             child: Stack(
               clipBehavior: .none,
@@ -143,6 +142,7 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
                     physics: platformAlwaysClampingPhysics,
                     controller: _controller.scrollController,
                     slivers: [
+                      SliverToBoxAdapter(child: _buildUserInfo(response)),
                       ViewSliverSafeArea.bottom(
                         sliver: Obx(
                           () => _buildVideoList(_controller.loadingState.value),

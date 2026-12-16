@@ -8,6 +8,7 @@ import 'package:PiliPlus/common/widgets/dynamic_sliver_app_bar/dynamic_sliver_ap
 import 'package:PiliPlus/common/widgets/gesture/tap_gesture_recognizer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:PiliPlus/common/widgets/modal_bottom_sheet_layout.dart';
+import 'package:PiliPlus/common/widgets/scroll_behavior.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/http/live.dart';
@@ -49,6 +50,7 @@ import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -147,53 +149,40 @@ class _MemberPageState extends State<MemberPage> {
 
   @override
   Widget build(BuildContext context) {
-    final padding = MediaQuery.viewPaddingOf(context);
     return Material(
       color: colorScheme.surface,
       child: Obx(
         () => switch (_userController.loadingState.value) {
           Loading() => m3eLoading,
-          Success(:final response) => Column(
-            children: [
-              // 用户信息精简行
-              if (response != null)
-                Padding(
-                  padding: .only(top: padding.top + 8),
-                  child: UserInfoCard(
-                    isOwner:
-                        _userController.mid == _userController.account.mid,
-                    relation: _userController.relation.value,
-                    card: response.card!,
-                    images: response.images!,
-                    onFollow: () => _userController.onFollow(context),
-                    live: _userController.live,
-                    silence: _userController.silence,
-                    headerControllerBuilder: getHeaderController,
-                    showLiveMedalWall: _showLiveMedalWall,
-                    charges: _userController.charges,
-                    chargeCount: _userController.chargeCount,
-                    guards: _userController.guards,
-                    guardCount: _userController.guardCount,
-                    hasMedal: _userController.medal == 1,
-                  ),
-                ),
-              // TabBar — 固定高度，不滚动
-              if (_userController.tab2?.isNotEmpty == true) ...[
-                const SizedBox(height: 4),
-                SizedBox(
-                  height: 45,
-                  child: TabBar(
-                    labelPadding: .zero,
-                    controller: _userController.tabController,
-                    tabs: _userController.tabs,
-                    onTap: _userController.onTapTab,
-                    dividerColor: colorScheme.outline.withValues(alpha: 0.2),
-                  ),
-                ),
-                Expanded(child: _buildBody),
-              ] else
-                Expanded(child: scrollableError),
-            ],
+          Success(:final response) => ExtendedNestedScrollView(
+            onlyOneScrollInBody: true,
+            key: _userController.scrollKey,
+            scrollBehavior: const NoOverscrollIndicator(),
+            pinnedHeaderSliverHeightBuilder: _pinnedHeaderSliverHeightBuilder,
+            headerSliverBuilder: (context, innerBoxIsScrolled) =>
+                _headerSliverBuilder(context, innerBoxIsScrolled, response),
+            body: _userController.tab2?.isNotEmpty == true
+                ? ViewSafeArea.horizontal(
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 4),
+                        SizedBox(
+                          height: 45,
+                          child: TabBar(
+                            labelPadding: .zero,
+                            controller: _userController.tabController,
+                            tabs: _userController.tabs,
+                            onTap: _userController.onTapTab,
+                            dividerColor: colorScheme.outline.withValues(
+                              alpha: 0.2,
+                            ),
+                          ),
+                        ),
+                        Expanded(child: _buildBody),
+                      ],
+                    ),
+                  )
+                : scrollableError,
           ),
           Error(:final errMsg) => scrollErrorWidget(
             errMsg: errMsg,
