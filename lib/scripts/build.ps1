@@ -29,13 +29,15 @@ try {
         if ($LASTEXITCODE -ne 0) {
             throw "cannot read upstream tags ($upstreamRepo); pass -UpstreamBase to override"
         }
-        $basePattern = '^' + [regex]::Escape($baseVersion) + '(\.\d+)*$'
+        # 上游偶尔用带后缀的 tag 发布（如 2.2.2-pre），取号时去掉 -suffix 按数字版本比较
+        $basePattern = '^' + [regex]::Escape($baseVersion) + '(\.\d+)*(-[0-9A-Za-z.-]+)?$'
         $maxUpstream = $null
         foreach ($ref in $refs) {
             if ($ref -match '^[0-9a-f]+\s+refs/tags/(.+)$') {
                 $tag = $matches[1]
                 if ($tag -match $basePattern) {
-                    try { $v = [version]$tag } catch { continue }
+                    $numericTag = $tag -replace '-[0-9A-Za-z.-]+$', ''
+                    try { $v = [version]$numericTag } catch { continue }
                     if ($null -eq $maxUpstream -or $v -gt $maxUpstream) { $maxUpstream = $v }
                 }
             }
