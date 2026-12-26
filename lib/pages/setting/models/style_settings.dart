@@ -777,6 +777,7 @@ Future<void> _showCardSpacingDialog(
   );
   if (res != null) {
     await GStorage.setting.put(SettingBoxKey.cardSpacing, res.toDouble());
+    SmartDialog.showToast('重启生效');
     setState();
   }
 }
@@ -799,6 +800,7 @@ Future<void> _showEdgePaddingDialog(
   );
   if (res != null) {
     await GStorage.setting.put(SettingBoxKey.edgePadding, res.toDouble());
+    SmartDialog.showToast('重启生效');
     setState();
   }
 }

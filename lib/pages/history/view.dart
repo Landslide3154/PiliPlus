@@ -20,10 +20,16 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HistoryPage extends StatefulWidget {
-  const HistoryPage({super.key, this.type, this.hideSubTabs = false});
+  const HistoryPage({
+    super.key,
+    this.type,
+    this.hideSubTabs = false,
+    this.usePrimaryScrollController = false,
+  });
 
   final String? type;
   final bool hideSubTabs;
+  final bool usePrimaryScrollController;
 
   @override
   State<HistoryPage> createState() => _HistoryPageState();
@@ -64,14 +70,17 @@ class _HistoryPageState extends State<HistoryPage>
   Widget build(BuildContext context) {
     super.build(context);
     final padding = MediaQuery.viewPaddingOf(context);
-    
+
     // hideSubTabs: 直接返回滚动内容，不走 Scaffold/AppBar
     if (widget.hideSubTabs) {
       return refreshIndicator(
         onRefresh: _historyController.onRefresh,
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          controller: _historyController.scrollController,
+          primary: widget.usePrimaryScrollController,
+          controller: widget.usePrimaryScrollController
+              ? null
+              : _historyController.scrollController,
           slivers: [
             SliverPadding(
               padding: EdgeInsets.only(top: 7, bottom: padding.bottom + 100),
@@ -88,7 +97,10 @@ class _HistoryPageState extends State<HistoryPage>
       onRefresh: _historyController.onRefresh,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        controller: _historyController.scrollController,
+        primary: widget.usePrimaryScrollController,
+        controller: widget.usePrimaryScrollController
+            ? null
+            : _historyController.scrollController,
         slivers: [
           ViewSliverSafeArea.bottom(
             minTop: 7,
@@ -224,14 +236,6 @@ class _HistoryPageState extends State<HistoryPage>
   );
 
   Widget _buildBody(LoadingState<List<HistoryItemModel>?> loadingState) {
-    // DEBUG: log loadingState
-    debugPrint('[HistoryPage] _buildBody loadingState: ${loadingState.runtimeType}');
-    if (loadingState is Success) {
-      final resp = (loadingState as Success).response;
-      debugPrint('[HistoryPage] Success response: ${resp?.length ?? 'null'} items');
-    } else if (loadingState is Error) {
-      debugPrint('[HistoryPage] Error: ${(loadingState as Error).errMsg}');
-    }
     return switch (loadingState) {
       Loading() => gridSkeleton,
       Success(:final response) =>

@@ -110,6 +110,15 @@ mixin DynMixin {
           ),
         );
       case 1: // 网格对齐
+        if (gridItemBuilder == null) {
+          return SliverList.builder(
+            itemBuilder: (context, index) {
+              if (index == itemCount - 1) onLoadMore?.call();
+              return itemBuilder(context, index);
+            },
+            itemCount: itemCount,
+          );
+        }
         // 高度 = 16:10 封面 + 文字信息区
         final spacing = Pref.cardSpacing;
         final textAreaHeight = MediaQuery.textScalerOf(context).scale(78.0);
@@ -125,7 +134,7 @@ mixin DynMixin {
             (context, index) {
               if (index == itemCount - 1) onLoadMore?.call();
               // 网格模式使用专用紧凑卡片
-              return (gridItemBuilder ?? itemBuilder)(context, index);
+              return gridItemBuilder(context, index);
             },
             childCount: itemCount,
           ),

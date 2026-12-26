@@ -601,9 +601,18 @@ class _MemberPageState extends State<MemberPage> {
           heroTag: _heroTag,
           mid: _mid,
         ),
-        'subscribe' => SubPage(),
-        'later' => LaterPage(),
-        'history' => HistoryPage(type: _userController.mid == _userController.account.mid ? null : 'all'),
+        'subscribe' => const SubPage(embedded: true),
+        'later' => const LaterPage(
+          embedded: true,
+          usePrimaryScrollController: true,
+        ),
+        'history' => HistoryPage(
+          type: _userController.mid == _userController.account.mid
+              ? null
+              : 'all',
+          hideSubTabs: _userController.mid == _userController.account.mid,
+          usePrimaryScrollController: true,
+        ),
         'cheese' => MemberCheese(
           heroTag: _heroTag,
           mid: _mid,

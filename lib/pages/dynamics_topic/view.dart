@@ -385,19 +385,14 @@ class _DynTopicPageState extends State<DynTopicPage>
             ? buildDynamicContent(
                 context: context,
                 itemCount: response.length,
-                itemBuilder: (context, index) {
-                  final item = response[index];
-                  if (item.dynamicCardItem != null) {
-                    return DynamicPanel(item: item.dynamicCardItem!);
-                  }
-                  return Text(item.topicType ?? 'err');
-                },
+                itemBuilder: (context, index) =>
+                    _itemBuilder(response, index),
                 gridItemBuilder: (context, index) {
                   final item = response[index];
                   if (item.dynamicCardItem != null) {
                     return DynamicGridCard(item: item.dynamicCardItem!);
                   }
-                  return Text(item.topicType ?? 'err');
+                  return _itemBuilder(response, index);
                 },
                 onLoadMore: () => _controller.onLoadMore(),
               )
@@ -410,10 +405,6 @@ class _DynTopicPageState extends State<DynTopicPage>
   }
 
   Widget _itemBuilder(List<TopicCardItem> list, int index) {
-    if (index == list.length - 1) {
-      _controller.onLoadMore();
-    }
-
     final item = list[index];
 
     if (item.dynamicCardItem case final dynamicCardItem?) {
@@ -437,10 +428,15 @@ class _DynTopicPageState extends State<DynTopicPage>
           child: Padding(
             padding: const .symmetric(vertical: 10),
             child: Row(
-              mainAxisSize: .min,
               mainAxisAlignment: .center,
               children: [
-                Text(item.foldDesc!),
+                Flexible(
+                  child: Text(
+                    item.foldDesc ?? '',
+                    maxLines: 1,
+                    overflow: .ellipsis,
+                  ),
+                ),
                 const Icon(Icons.keyboard_arrow_right, size: 22),
               ],
             ),

@@ -18,9 +18,11 @@ class LaterViewChildPage extends StatefulWidget {
   const LaterViewChildPage({
     super.key,
     required this.laterViewType,
+    this.usePrimaryScrollController = false,
   });
 
   final LaterViewType laterViewType;
+  final bool usePrimaryScrollController;
 
   @override
   State<LaterViewChildPage> createState() => _LaterViewChildPageState();
@@ -47,7 +49,10 @@ class _LaterViewChildPageState extends State<LaterViewChildPage>
       onRefresh: _laterController.onRefresh,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        controller: _laterController.scrollController,
+        primary: widget.usePrimaryScrollController,
+        controller: widget.usePrimaryScrollController
+            ? null
+            : _laterController.scrollController,
         slivers: [
           ViewSliverSafeArea.bottom(
             minTop: 7,

@@ -122,7 +122,7 @@ class _MediaPageState extends CommonPageState<MinePage>
   }
 
   late final TabController _tabController = TabController(
-    length: _tabPages.length,
+    length: _tabItems.length,
     vsync: this,
   );
 
@@ -133,13 +133,17 @@ class _MediaPageState extends CommonPageState<MinePage>
     _TabItem('稍后再看', 'later'),
   ];
 
-  late final List<Widget> _tabPages = _tabItems.map((t) {
-    final heroTag = Utils.makeHeroTag(0);
+  List<Widget> get _tabPages => _tabItems.map((t) {
+    final heroTag = Utils.makeHeroTag(_userMid);
     return switch (t.param) {
       'history' => const HistoryPage(hideSubTabs: true),
-      'favorite' => MemberFavorite(heroTag: heroTag, mid: _userMid),
-      'subscribe' => const SubPage(),
-      'later' => const LaterPage(),
+      'favorite' => MemberFavorite(
+        key: ValueKey(_userMid),
+        heroTag: heroTag,
+        mid: _userMid,
+      ),
+      'subscribe' => const SubPage(embedded: true),
+      'later' => const LaterPage(embedded: true),
       _ => const SizedBox.shrink(),
     };
   }).toList();

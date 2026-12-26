@@ -8,7 +8,10 @@ enum LaterViewType {
   // viewed(3, '已看完'),
   ;
 
-  Widget get page => LaterViewChildPage(laterViewType: this);
+  Widget page({bool usePrimaryScrollController = false}) => LaterViewChildPage(
+    laterViewType: this,
+    usePrimaryScrollController: usePrimaryScrollController,
+  );
 
   final int type;
   final String title;
